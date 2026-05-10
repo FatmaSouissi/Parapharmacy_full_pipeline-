@@ -1,0 +1,39 @@
+2026-04-20 23:17:19,372 - INFO - [t1_extract] Connexion à SQL Server dwh_parapharmacieF
+2026-04-20 23:17:20,172 - INFO - [t1_extract] 176 lignes extraites depuis Fact_Revenus
+2026-04-20 23:17:20,174 - INFO - [t1_extract] Colonnes : ['sale_date', 'Year', 'Month_Name', 'Season', 'Is_Weekend', 'total_qty_sold', 'total_revenue', 'total_invoiced', 'nb_customers', 'nb_transactions', 'avg_basket_value', 'total_returns_qty', 'total_returns_value', 'total_discounts']
+2026-04-20 23:17:20,223 - INFO - [t1_extract] Durée    : 0.801s — STATUT : SUCCESS
+2026-04-20 23:17:20,224 - INFO - [t2_transform] Début nettoyage des données
+2026-04-20 23:17:20,231 - INFO - [t2_transform] 37 jours manquants remplis avec 0
+2026-04-20 23:17:20,246 - INFO - [t2_transform] 32 semaines après agrégation
+2026-04-20 23:17:20,247 - INFO - [t2_transform] Colonnes créées : ['total_qty_sold', 'total_revenue', 'nb_customers', 'avg_basket_value', 'total_discounts', 'total_returns_qty', 'total_returns_value', 'total_invoiced', 'month', 'quarter', 'week_num']
+2026-04-20 23:17:20,247 - INFO - [t2_transform] Durée : 0.022s — STATUT : SUCCESS
+2026-04-20 23:17:20,248 - INFO - [t3_load] Sauvegarde des données transformées
+2026-04-20 23:17:20,256 - INFO - [t3_load] Fichier ventes_hebdo_final.csv créé (3287 bytes)
+2026-04-20 23:17:20,258 - INFO - [t3_load] 32 semaines chargées
+2026-04-20 23:17:20,259 - INFO - [t3_load] Durée : 0.008s — STATUT : SUCCESS
+2026-04-20 23:24:41,685 - INFO - [t1_extract] Connexion à SQL Server dwh_parapharmacieF
+2026-04-20 23:24:42,173 - INFO - [t1_extract] 176 lignes extraites depuis Fact_Revenus
+2026-04-20 23:24:42,173 - INFO - [t1_extract] Colonnes : ['sale_date', 'Year', 'Month_Name', 'Season', 'Is_Weekend', 'total_qty_sold', 'total_revenue', 'total_invoiced', 'nb_customers', 'nb_transactions', 'avg_basket_value', 'total_returns_qty', 'total_returns_value', 'total_discounts']
+2026-04-20 23:24:42,176 - INFO - [t1_extract] Periode  : 2024-09-30 -> 2025-04-30
+2026-04-20 23:24:42,180 - INFO - [t1_extract] Durée    : 0.488s — STATUT : SUCCESS
+2026-04-20 23:24:42,182 - INFO - [t2_transform] Début nettoyage des données
+2026-04-20 23:24:42,196 - INFO - [t2_transform] 37 jours manquants remplis avec 0
+2026-04-20 23:24:42,208 - INFO - [t2_transform] 32 semaines après agrégation
+2026-04-20 23:24:42,208 - INFO - [t2_transform] Colonnes créées : ['total_qty_sold', 'total_revenue', 'nb_customers', 'avg_basket_value', 'total_discounts', 'total_returns_qty', 'total_returns_value', 'total_invoiced', 'month', 'quarter', 'week_num']
+2026-04-20 23:24:42,209 - INFO - [t2_transform] Durée : 0.026s — STATUT : SUCCESS
+2026-04-20 23:24:42,210 - INFO - [t3_load] Sauvegarde des données transformées
+2026-04-20 23:24:42,213 - ERROR - [t3_load] ÉCHEC : [Errno 13] Permission denied: 'ventes_hebdo_final.csv'
+2026-04-20 23:25:46,953 - INFO - [t1_extract] Connexion à SQL Server dwh_parapharmacieF
+2026-04-20 23:25:47,384 - INFO - [t1_extract] 176 lignes extraites depuis Fact_Revenus
+2026-04-20 23:25:47,385 - INFO - [t1_extract] Colonnes : ['sale_date', 'Year', 'Month_Name', 'Season', 'Is_Weekend', 'total_qty_sold', 'total_revenue', 'total_invoiced', 'nb_customers', 'nb_transactions', 'avg_basket_value', 'total_returns_qty', 'total_returns_value', 'total_discounts']
+2026-04-20 23:25:47,387 - INFO - [t1_extract] Periode  : 2024-09-30 -> 2025-04-30
+2026-04-20 23:25:47,387 - INFO - [t1_extract] Durée    : 0.43s — STATUT : SUCCESS
+2026-04-20 23:25:47,389 - INFO - [t2_transform] Début nettoyage des données
+2026-04-20 23:25:47,396 - INFO - [t2_transform] 37 jours manquants remplis avec 0
+2026-04-20 23:25:47,402 - INFO - [t2_transform] 32 semaines après agrégation
+2026-04-20 23:25:47,402 - INFO - [t2_transform] Colonnes créées : ['total_qty_sold', 'total_revenue', 'nb_customers', 'avg_basket_value', 'total_discounts', 'total_returns_qty', 'total_returns_value', 'total_invoiced', 'month', 'quarter', 'week_num']
+2026-04-20 23:25:47,403 - INFO - [t2_transform] Durée : 0.014s — STATUT : SUCCESS
+2026-04-20 23:25:47,407 - INFO - [t3_load] Sauvegarde des données transformées
+2026-04-20 23:25:47,412 - INFO - [t3_load] Fichier ventes_hebdo_final.csv créé (3287 bytes)
+2026-04-20 23:25:47,413 - INFO - [t3_load] 32 semaines chargées
+2026-04-20 23:25:47,413 - INFO - [t3_load] Durée : 0.006s — STATUT : SUCCESS

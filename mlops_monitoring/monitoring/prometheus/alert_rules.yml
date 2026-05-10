@@ -1,0 +1,230 @@
+groups:
+
+  # ════════════════════════════════════════════════════════════════
+  #  GROUP 1 — API Performance Alerts
+  # ════════════════════════════════════════════════════════════════
+  - name: api_performance
+    rules:
+
+      # Alert: High latency (P95 > 2 seconds)
+      - alert: HighAPILatency
+        expr: histogram_quantile(0.95, rate(api_request_duration_seconds_bucket[2m])) > 2.0
+        for: 1m
+        labels:
+          severity: warning
+          team: data
+        annotations:
+          summary: "High API latency detected"
+          description: >
+            The 95th percentile API latency is {{ $value | humanizeDuration }},
+            which exceeds the 2s threshold. This may indicate high traffic or
+            model inference slowdown.
+          runbook: "Check active requests, model loading times, and system resources."
+
+      # Alert: Critical latency (P95 > 5 seconds)
+      - alert: CriticalAPILatency
+        expr: histogram_quantile(0.95, rate(api_request_duration_seconds_bucket[2m])) > 5.0
+        for: 30s
+        labels:
+          severity: critical
+          team: data
+        annotations:
+          summary: "CRITICAL — API response time exceeds 5 seconds"
+          description: >
+            P95 latency is {{ $value | humanizeDuration }}.
+            Immediate action required.
+
+      # Alert: High error rate (> 5% of requests)
+      - alert: HighErrorRate
+        expr: >
+          rate(api_requests_total{status_code=~"5.."}[2m])
+          /
+          (rate(api_requests_total[2m]) + 0.001)
+          > 0.05
+        for: 1m
+        labels:
+          severity: warning
+          team: data
+        annotations:
+          summary: "High API error rate"
+          description: >
+            Error rate is {{ $value | humanizePercentage }} over the last 2 minutes.
+            Threshold is 5%. Check logs/api.log for error details.
+
+      # Alert: Critical error rate (> 20%)
+      - alert: CriticalErrorRate
+        expr: >
+          rate(api_requests_total{status_code=~"5.."}[2m])
+          /
+          (rate(api_requests_total[2m]) + 0.001)
+          > 0.20
+        for: 30s
+        labels:
+          severity: critical
+          team: data
+        annotations:
+          summary: "CRITICAL — API error rate above 20%"
+          description: >
+            Error rate is {{ $value | humanizePercentage }}.
+            The API may be in an error cascade. Immediate intervention needed.
+
+      # Alert: No requests in 5 minutes (API might be down)
+      - alert: APIDown
+        expr: rate(api_requests_total[5m]) == 0
+        for: 5m
+        labels:
+          severity: critical
+          team: data
+        annotations:
+          summary: "API is not receiving any requests"
+          description: "No requests have been received in the last 5 minutes. Check if the service is running."
+
+  # ════════════════════════════════════════════════════════════════
+  #  GROUP 2 — Model Performance Alerts
+  # ════════════════════════════════════════════════════════════════
+  - name: model_performance
+    rules:
+
+      # Alert: Model confidence below threshold
+      - alert: LowModelConfidence
+        expr: model_prediction_confidence < 0.5
+        for: 2m
+        labels:
+          severity: warning
+          team: data
+        annotations:
+          summary: "Low confidence for model {{ $labels.model_name }}"
+          description: >
+            Model {{ $labels.model_name }} confidence is {{ $value | humanizePercentage }},
+            below the 50% threshold. Predictions may be unreliable.
+
+      # Alert: Accuracy drop > 5% from baseline
+      - alert: AccuracyDegradation
+        expr: accuracy_drop_ratio > 0.05
+        for: 2m
+        labels:
+          severity: warning
+          team: data
+        annotations:
+          summary: "Accuracy degradation for {{ $labels.model_name }}"
+          description: >
+            Model {{ $labels.model_name }} accuracy has dropped by
+            {{ $value | humanizePercentage }} from baseline.
+            Consider retraining.
+
+      # Alert: Severe accuracy drop > 15%
+      - alert: SevereAccuracyDegradation
+        expr: accuracy_drop_ratio > 0.15
+        for: 1m
+        labels:
+          severity: critical
+          team: data
+        annotations:
+          summary: "CRITICAL — Severe accuracy drop for {{ $labels.model_name }}"
+          description: >
+            Model {{ $labels.model_name }} accuracy has dropped by
+            {{ $value | humanizePercentage }} from baseline.
+            Immediate retraining required.
+
+      # Alert: Model inference errors
+      - alert: ModelInferenceErrors
+        expr: rate(model_errors_total[5m]) > 0.1
+        for: 1m
+        labels:
+          severity: warning
+          team: data
+        annotations:
+          summary: "Model inference errors for {{ $labels.model_name }}"
+          description: "Model {{ $labels.model_name }} is generating inference errors."
+
+  # ════════════════════════════════════════════════════════════════
+  #  GROUP 3 — Data Drift Alerts
+  # ════════════════════════════════════════════════════════════════
+  - name: data_drift
+    rules:
+
+      # Alert: Drift detected for any model
+      - alert: DataDriftDetected
+        expr: drift_detected == 1
+        for: 1m
+        labels:
+          severity: warning
+          team: data
+        annotations:
+          summary: "Data drift detected for {{ $labels.model_name }}"
+          description: >
+            Input data distribution has shifted significantly for
+            {{ $labels.model_name }}. Model predictions may become unreliable.
+            Consider retraining with fresh data.
+
+      # Alert: High missing values ratio
+      - alert: HighMissingValues
+        expr: data_missing_values_ratio > 0.10
+        for: 2m
+        labels:
+          severity: warning
+          team: data
+        annotations:
+          summary: "High missing values for {{ $labels.model_name }}"
+          description: >
+            {{ $value | humanizePercentage }} of incoming data fields are missing
+            for model {{ $labels.model_name }}.
+            Check data pipeline quality.
+
+      # Alert: Feature drift above 0.5 (severe)
+      - alert: SevereFeatureDrift
+        expr: input_feature_drift_score > 0.5
+        for: 2m
+        labels:
+          severity: critical
+          team: data
+        annotations:
+          summary: "Severe feature drift — {{ $labels.model_name }}.{{ $labels.feature }}"
+          description: >
+            Feature '{{ $labels.feature }}' of model {{ $labels.model_name }}
+            has a drift score of {{ $value }}, well above the 0.5 threshold.
+
+  # ════════════════════════════════════════════════════════════════
+  #  GROUP 4 — System & Anomaly Alerts
+  # ════════════════════════════════════════════════════════════════
+  - name: system_health
+    rules:
+
+      # Alert: High active requests (possible traffic spike)
+      - alert: HighConcurrentRequests
+        expr: api_active_requests > 50
+        for: 30s
+        labels:
+          severity: warning
+          team: data
+        annotations:
+          summary: "High number of concurrent API requests"
+          description: >
+            {{ $value }} requests are currently active.
+            This may indicate a traffic spike or slow responses.
+
+      # Alert: Many anomalies detected (anomaly rate spike)
+      - alert: AnomalySpikeDetected
+        expr: rate(anomalies_detected_total[5m]) > 10
+        for: 1m
+        labels:
+          severity: warning
+          team: finance
+        annotations:
+          summary: "Anomaly spike in transaction data"
+          description: >
+            {{ $value }} anomalies per second detected in the last 5 minutes.
+            Finance team review required.
+
+      # Alert: Retraining triggered frequently
+      - alert: FrequentRetrainingTriggers
+        expr: rate(retraining_triggers_total[10m]) > 0.1
+        for: 5m
+        labels:
+          severity: info
+          team: data
+        annotations:
+          summary: "Frequent retraining triggers for {{ $labels.model_name }}"
+          description: >
+            Model {{ $labels.model_name }} is triggering retraining frequently
+            due to {{ $labels.reason }}. Consider investigating root cause.

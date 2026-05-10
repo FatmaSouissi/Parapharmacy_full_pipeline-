@@ -1,0 +1,13 @@
+# Ignore python cache
+__pycache__/
+*.py[cod]
+
+# Ignore heavy ML outputs and logs
+**/logs/
+**/outputs/
+**/models/*.pkl
+**/models/*.joblib
+
+# Ignore OS files
+.DS_Store
+Thumbs.db

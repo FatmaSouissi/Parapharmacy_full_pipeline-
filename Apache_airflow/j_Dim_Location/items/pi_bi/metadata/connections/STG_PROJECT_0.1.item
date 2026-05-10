@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xmi:XMI xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:TalendMetadata="http://www.talend.org/metadata/connection/2010" xmlns:orgomg.cwm.resource.relational="http:///orgomg/cwm/resource/relational.ecore" xmlns:relational="http://www.talend.org/cwm/resource/relational/2010">
+  <TalendMetadata:DatabaseConnection xmi:id="_q3fpAPcdEfCgl_BeJpCXzA" name="STG_PROJECT" id="_Uuni0PccEfCgl_BeJpCXzA" label="STG_PROJECT" dataPackage="_UJcc4P-mEfCwII204plZ8Q" DatabaseType="Microsoft SQL Server" DriverClass="com.microsoft.sqlserver.jdbc.SQLServerDriver" URL="jdbc:sqlserver://localhost:1433;DatabaseName=STAGING_PARAPHARMACIE;encrypt=true;TrustServerCertificate=true;" dbVersionString="MSSQL_PROP" Port="1433" Username="sa" Password="enc:system.encryption.key.v1:jOrtjVxgNzu93ohyA+DoFj6enl9G+9TH/41ATG8STvj6yiiQjHDQ" ServerName="localhost" DatasourceName="" FileFieldName="" SID="STAGING_PARAPHARMACIE" SqlSynthax="" StringQuote="" NullChar="" DbmsId="id_MSSQL" ProductId="SQL_SERVER" AdditionalParams="encrypt=true;TrustServerCertificate=true;" StandardSQL="true" SQLMode="false" UiSchema="dbo">
+    <taggedValue xmi:id="_q3fpAfcdEfCgl_BeJpCXzA" tag="Is Conn Need Reload" value="true"/>
+    <taggedValue xmi:id="_q33ccPcdEfCgl_BeJpCXzA" tag="package filter" value=""/>
+    <taggedValue xmi:id="_q33ccfcdEfCgl_BeJpCXzA" tag="Status" value=""/>
+    <taggedValue xmi:id="_q33ccvcdEfCgl_BeJpCXzA" tag="Version" value="0.1"/>
+    <taggedValue xmi:id="_q33cc_cdEfCgl_BeJpCXzA" tag="Purpose" value=""/>
+    <taggedValue xmi:id="_q33cdPcdEfCgl_BeJpCXzA" tag="Description" value=""/>
+    <taggedValue xmi:id="_q33cdfcdEfCgl_BeJpCXzA" tag="Author" value=""/>
+    <taggedValue xmi:id="_q33cdvcdEfCgl_BeJpCXzA" tag="otherParameter"/>
+    <taggedValue xmi:id="_nUDsIPeZEfCScMJglpuPhg" tag="DB ProductName" value="Microsoft SQL Server"/>
+    <taggedValue xmi:id="_nUDsIfeZEfCScMJglpuPhg" tag="DB ProductVersion" value="16.00.1000"/>
+    <taggedValue xmi:id="_nUDsIveZEfCScMJglpuPhg" tag="DB IdentifierQuoteString" value="&quot;"/>
+    <parameters xmi:id="_q3fpAvcdEfCgl_BeJpCXzA" key="CONN_PARA_KEY_USERNAME" value="sa"/>
+    <parameters xmi:id="_c-YDcPclEfCIjdLQJOPqxg" key="CONN_PARA_KEY_MAPRDB_TABLE_NS_MAPPING" value=""/>
+  </TalendMetadata:DatabaseConnection>
+  <orgomg.cwm.resource.relational:Catalog xmi:id="_UJcc4P-mEfCwII204plZ8Q" name="STAGING_PARAPHARMACIE" dataManager="_q3fpAPcdEfCgl_BeJpCXzA">
+    <ownedElement xsi:type="orgomg.cwm.resource.relational:Schema" xmi:id="_UJcc4f-mEfCwII204plZ8Q" name="dbo">
+      <ownedElement xsi:type="relational:TdTable" xmi:id="_FZ-tMRavEfGx8raW51jVmw" name="Addresses" id="_FZ-tMBavEfGx8raW51jVmw" label="Addresses" tableType="TABLE">
+        <feature xsi:type="relational:TdColumn" xmi:id="_FZ-tMhavEfGx8raW51jVmw" name="Id" label="Id" length="10" sourceType="INT IDENTITY" talendType="id_Integer" nullable="false">
+          <taggedValue xmi:id="_FZ-tMxavEfGx8raW51jVmw" tag="Comment" value=""/>
+          <initialValue xsi:type="relational:TdExpression" xmi:id="_FZ-tNBavEfGx8raW51jVmw" language="COLUMN_DEF"/>
+          <sqlDataType xmi:id="_FZ-tNRavEfGx8raW51jVmw" name="INT IDENTITY" numericPrecisionRadix="10" javaDataType="4"/>
+        </feature>
+        <feature xsi:type="relational:TdColumn" xmi:id="_FZ-tNhavEfGx8raW51jVmw" name="CompanyId" label="CompanyId" length="10" sourceType="INT" talendType="id_Integer" nullable="false">
+          <taggedValue xmi:id="_FZ-tNxavEfGx8raW51jVmw" tag="Comment" value=""/>
+          <initialValue xsi:type="relational:TdExpression" xmi:id="_FZ-tOBavEfGx8raW51jVmw" language="COLUMN_DEF"/>
+          <sqlDataType xmi:id="_FZ-tORavEfGx8raW51jVmw" name="INT" numericPrecisionRadix="10" javaDataType="4"/>
+        </feature>
+        <feature xsi:type="relational:TdColumn" xmi:id="_FZ-tOhavEfGx8raW51jVmw" name="IsBillingDefault" label="IsBillingDefault" length="1" sourceType="BIT" talendType="id_Boolean" nullable="false">
+          <taggedValue xmi:id="_FZ-tOxavEfGx8raW51jVmw" tag="Comment" value=""/>
+          <initialValue xsi:type="relational:TdExpression" xmi:id="_FZ-tPBavEfGx8raW51jVmw" language="COLUMN_DEF"/>
+          <sqlDataType xmi:id="_FZ-tPRavEfGx8raW51jVmw" name="BIT" javaDataType="-7"/>
+        </feature>
+        <feature xsi:type="relational:TdColumn" xmi:id="_FZ-tPhavEfGx8raW51jVmw" name="IsShippingDefault" label="IsShippingDefault" length="1" sourceType="BIT" talendType="id_Boolean" nullable="false">
+          <taggedValue xmi:id="_FZ-tPxavEfGx8raW51jVmw" tag="Comment" value=""/>
+          <initialValue xsi:type="relational:TdExpression" xmi:id="_FZ-tQBavEfGx8raW51jVmw" language="COLUMN_DEF"/>
+          <sqlDataType xmi:id="_FZ-tQRavEfGx8raW51jVmw" name="BIT" javaDataType="-7"/>
+        </feature>
+        <feature xsi:type="relational:TdColumn" xmi:id="_FZ-tQhavEfGx8raW51jVmw" name="AddressLine" label="AddressLine" length="512" sourceType="NVARCHAR" talendType="id_String">
+          <taggedValue xmi:id="_FZ-tQxavEfGx8raW51jVmw" tag="Comment" value=""/>
+          <initialValue xsi:type="relational:TdExpression" xmi:id="_FZ-tRBavEfGx8raW51jVmw" language="COLUMN_DEF"/>
+          <sqlDataType xmi:id="_FZ-tRRavEfGx8raW51jVmw" name="NVARCHAR" javaDataType="-9" nullable="columnNullable"/>
+        </feature>
+        <feature xsi:type="relational:TdColumn" xmi:id="_FZ-tRhavEfGx8raW51jVmw" name="PostalCode" label="PostalCode" length="12" sourceType="NVARCHAR" talendType="id_String">
+          <taggedValue xmi:id="_FZ-tRxavEfGx8raW51jVmw" tag="Comment" value=""/>
+          <initialValue xsi:type="relational:TdExpression" xmi:id="_FZ-tSBavEfGx8raW51jVmw" language="COLUMN_DEF"/>
+          <sqlDataType xmi:id="_FZ-tSRavEfGx8raW51jVmw" name="NVARCHAR" javaDataType="-9" nullable="columnNullable"/>
+        </feature>
+        <feature xsi:type="relational:TdColumn" xmi:id="_FZ-tShavEfGx8raW51jVmw" name="City" label="City" length="100" sourceType="NVARCHAR" talendType="id_String">
+          <taggedValue xmi:id="_FZ-tSxavEfGx8raW51jVmw" tag="Comment" value=""/>
+          <initialValue xsi:type="relational:TdExpression" xmi:id="_FZ-tTBavEfGx8raW51jVmw" language="COLUMN_DEF"/>
+          <sqlDataType xmi:id="_FZ-tTRavEfGx8raW51jVmw" name="NVARCHAR" javaDataType="-9" nullable="columnNullable"/>
+        </feature>
+        <feature xsi:type="relational:TdColumn" xmi:id="_FZ-tThavEfGx8raW51jVmw" name="Country" label="Country" length="100" sourceType="NVARCHAR" talendType="id_String">
+          <taggedValue xmi:id="_FZ-tTxavEfGx8raW51jVmw" tag="Comment" value=""/>
+          <initialValue xsi:type="relational:TdExpression" xmi:id="_FZ-tUBavEfGx8raW51jVmw" language="COLUMN_DEF"/>
+          <sqlDataType xmi:id="_FZ-tURavEfGx8raW51jVmw" name="NVARCHAR" javaDataType="-9" nullable="columnNullable"/>
+        </feature>
+        <feature xsi:type="relational:TdColumn" xmi:id="_FZ-tUhavEfGx8raW51jVmw" name="RowVersion" label="RowVersion" length="8" sourceType="TIMESTAMP" talendType="id_String" nullable="false">
+          <taggedValue xmi:id="_FZ-tUxavEfGx8raW51jVmw" tag="Comment" value=""/>
+          <initialValue xsi:type="relational:TdExpression" xmi:id="_FZ-tVBavEfGx8raW51jVmw" language="COLUMN_DEF"/>
+          <sqlDataType xmi:id="_FZ-tVRavEfGx8raW51jVmw" name="TIMESTAMP" javaDataType="-2"/>
+        </feature>
+      </ownedElement>
+    </ownedElement>
+  </orgomg.cwm.resource.relational:Catalog>
+</xmi:XMI>

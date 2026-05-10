@@ -1,0 +1,359 @@
+{
+  "name": "API Parapharmacie - Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        -192
+      ],
+      "id": "58ad16c0-31c2-409b-9dc2-f19d88c258f2",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:8000/predict/all",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -160,
+        -128
+      ],
+      "id": "b31c4473-da88-438a-b779-74ebe8ff0a5b",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const all_data  = $('HTTP Request').first().json;\nconst ai_output = $('AI Agent').first().json.output;\nconst ventes    = all_data.goal1_ventes        || {};\nconst segment   = all_data.goal2_segmentation  || {};\nconst credit    = all_data.goal3_credit        || {};\nconst marges    = all_data.goal4_marges        || {};\nconst anomalie  = all_data.advB_anomalie       || {};\nconst feat      = ventes.features_utilisees    || {};\n\nreturn [{ json: {\n  semaine:            ventes.semaine            || 0,\n  ventes_prevues_tnd: ventes.ventes_prevues_tnd || 0,\n  date_prediction:    ventes.date_prediction    || new Date().toISOString(),\n  statut_ml:          \"all_models_executed\",\n  features_ml: {\n    revenue_roll4: feat.total_revenue_roll4   || 0,\n    revenue_lag2:  feat.total_revenue_lag2    || 0,\n    qty_roll4:     feat.total_qty_sold_roll4  || 0,\n    season_spring: feat.season_Printemps      || false,\n    week_num:      feat.week_num              || 0\n  },\n  analyse_ia:   ai_output || \"\",\n  tous_modeles: {\n    ventes:   ventes.ventes_prevues_tnd        || 0,\n    segment:  segment.segment_label            || \"\",\n    risque:   credit.risk_label                || \"\",\n    marge:    marges.predicted_margin_display  || \"\",\n    anomalie: anomalie.anomaly_label           || \"\"\n  },\n  rapport: `SEMAINE ${ventes.semaine} | ${ventes.ventes_prevues_tnd} TND | ${new Date().toLocaleDateString('fr-FR')}`,\n  message: \"Rapport complet sauvegardé !\"\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -160
+      ],
+      "id": "0edcc652-671d-4db4-ba74-609718f7cf5f",
+      "name": "Formater Résultat"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconsole.log(\"=== RAPPORT FINAL ===\");\nconsole.log(\"Semaine     :\", data.semaine);\nconsole.log(\"Ventes      :\", data.ventes_prevues_tnd, \"TND\");\nconsole.log(\"Analyse IA  :\", data.analyse_ia);\nconsole.log(\"Tous modèles:\", JSON.stringify(data.tous_modeles));\n\nreturn [{ json: {\n  semaine:           data.semaine,\n  ventes_prevues:    data.ventes_prevues_tnd + \" TND\",\n  date:              data.date_prediction,\n  analyse_ia:        data.analyse_ia,\n  tous_modeles:      data.tous_modeles,\n  rapport:           data.rapport,\n  message:           \"Rapport complet sauvegardé !\"\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        -208
+      ],
+      "id": "b2b41339-9a9b-4613-96cd-c7af294e6187",
+      "name": "Sauvegarder Prédiction"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        64,
+        -32
+      ],
+      "id": "9406dc2c-c93f-4735-a3a0-8d55bb322f2f",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "0dcs81cwHyQzqGRO",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Données ML de cette semaine :\n- Ventes prévues : {{ $json.goal1_ventes.ventes_prevues_tnd }} TND (semaine {{ $json.goal1_ventes.semaine }})\n- Segment client dominant : {{ $json.goal2_segmentation.segment_label }}\n- Risque crédit : {{ $json.goal3_credit.risk_label }}\n- Marge prédite : {{ $json.goal4_marges.predicted_margin_display }}\n- Anomalie : {{ $json.advB_anomalie.anomaly_label }}\n\nDonne en 5 lignes maximum :\n1. Résumé de la semaine\n2. Point d'attention principal  \n3. Une recommandation concrète",
+        "options": {
+          "systemMessage": "Tu es analyste BI senior pour une parapharmacie tunisienne.\nTu analyses les résultats de 6 modèles ML automatisés.\nRéponds toujours en français, de façon concise et professionnelle.\nMaximum 5 lignes. Pas de listes à puces."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        64,
+        -192
+      ],
+      "id": "f250f070-c1f5-4155-98d3-633dcbdf0948",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "path": "predict-pharma",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -352,
+        16
+      ],
+      "id": "e62913ee-c893-43bd-b6d3-9242f02ec3fc",
+      "name": "Webhook",
+      "webhookId": "a302d7b9-18dc-4b4a-8667-f6da8f4e5028",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        992,
+        -176
+      ],
+      "id": "35e1ebd4-09da-4186-ba55-ccfe62c031b0",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/save-all-predictions",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "goal1_ventes",
+              "value": "={{ $json.goal1_ventes }}"
+            },
+            {
+              "name": "goal2_segmentation",
+              "value": "={{ $json.goal2_segmentation }}"
+            },
+            {
+              "name": "goal3_credit",
+              "value": "={{ $json.goal3_credit }}"
+            },
+            {
+              "name": "goal4_marges",
+              "value": "={{ $json.goal4_marges }}"
+            },
+            {
+              "name": "advB_anomalie",
+              "value": "={{ $json.advB_anomalie }}"
+            },
+            {
+              "name": "analyse_ia",
+              "value": "={{ $json.analyse_ia }}"
+            },
+            {
+              "name": "date_prediction",
+              "value": "={{ $json.date_prediction }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        768,
+        64
+      ],
+      "id": "39d8fa7d-cde9-415e-9366-dc95f734334c",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const all_data  = $('HTTP Request').first().json;\nconst ai_output = $('AI Agent').first().json.output;\n\nconst ventes    = all_data.goal1_ventes        || {};\nconst segment   = all_data.goal2_segmentation  || {};\nconst credit    = all_data.goal3_credit        || {};\nconst marges    = all_data.goal4_marges        || {};\nconst anomalie  = all_data.advB_anomalie       || {};\nconst feat      = ventes.features_utilisees    || {};\nconst probas    = credit.probabilities         || {};\n\nreturn [{ json: {\n  // Pour save-all-predictions\n  goal1_ventes: {\n    semaine:            ventes.semaine            || 0,\n    ventes_prevues_tnd: ventes.ventes_prevues_tnd || 0,\n    date_prediction:    ventes.date_prediction    || new Date().toISOString()\n  },\n  goal2_segmentation: {\n    segment_label: segment.segment_label || \"\",\n    nb_clusters:   segment.nb_clusters   || 0\n  },\n  goal3_credit: {\n    risk_label:    credit.risk_label || \"\",\n    probabilities: {\n      High:   probas.High   || 0,\n      Medium: probas.Medium || 0,\n      Low:    probas.Low    || 0\n    }\n  },\n  goal4_marges: {\n    predicted_margin_pct:     marges.predicted_margin_pct     || 0,\n    predicted_margin_display: marges.predicted_margin_display || \"\"\n  },\n  advB_anomalie: {\n    is_anomaly:    anomalie.is_anomaly    || false,\n    anomaly_score: anomalie.anomaly_score || 0\n  },\n  analyse_ia:      ai_output            || \"\",\n  date_prediction: ventes.date_prediction || new Date().toISOString(),\n\n  // Pour Respond to Webhook\n  semaine:            ventes.semaine            || 0,\n  ventes_prevues_tnd: ventes.ventes_prevues_tnd || 0,\n  tous_modeles: {\n    ventes:   ventes.ventes_prevues_tnd        || 0,\n    segment:  segment.segment_label            || \"\",\n    risque:   credit.risk_label                || \"\",\n    marge:    marges.predicted_margin_display  || \"\",\n    anomalie: anomalie.anomaly_label           || \"\"\n  },\n  rapport: `SEMAINE ${ventes.semaine} | ${ventes.ventes_prevues_tnd} TND | ${new Date().toLocaleDateString('fr-FR')}`,\n  message: \"Tous les modèles sauvegardés !\"\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        64
+      ],
+      "id": "09cbd071-ef45-4a0d-b73e-ead405bb25c6",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "narjeshammouda123@gmail.com",
+        "subject": "Rapport de Prédiction Disponible - Parapharmacie",
+        "emailType": "text",
+        "message": "=Bonjour,  Le pipeline de Business Intelligence vient de terminer son exécution.  Voici le résumé de l'IA : {{ $json.analyse_ia }}  Détails techniques : - Statut : {{ $json.message }} - Date : {{ $json.date }}  Les données sont désormais consultables dans SQL Server et Power BI.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        816,
+        -320
+      ],
+      "id": "34dd4629-6b15-4b3c-885b-c9d424f60e29",
+      "name": "Send a message",
+      "webhookId": "f2411d53-d740-45d3-9b2e-1f3b2a2d377b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XPEnfWQLlIXWKS8p",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formater Résultat": {
+      "main": [
+        [
+          {
+            "node": "Sauvegarder Prédiction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Formater Résultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sauvegarder Prédiction": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "fuwFBVhp1aFCPHR9"
+  },
+  "versionId": "4e5dc2c4-5b84-4ecb-9a76-b2ad1818ebdf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4db369637d0b99ad0b01a16a5bd52615911e95ff249c016f40d78da9df9b6a31"
+  },
+  "id": "HMqDYlhOJayMrxL6",
+  "tags": []
+}

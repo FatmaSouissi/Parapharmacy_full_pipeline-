@@ -1,0 +1,118 @@
+{
+  "name": "Pipeline ML Parapharmacie",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        -144
+      ],
+      "id": "58ad16c0-31c2-409b-9dc2-f19d88c258f2",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/predict/auto",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -144,
+        -32
+      ],
+      "id": "b31c4473-da88-438a-b779-74ebe8ff0a5b",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const reponse = $input.first().json;\n\n// Afficher ce qu'on reçoit pour déboguer\nconsole.log(\"Réponse API :\", JSON.stringify(reponse));\n\nreturn [{\n  json: {\n    date_execution:   new Date().toISOString(),\n    ventes_prevues:   reponse.ventes_prevues_tnd,\n    ventes_formatees: reponse.ventes_prevues_tnd + \" TND\",\n    semaine:          reponse.semaine,\n    statut:           reponse.status,\n    message:          \"Prédiction générée automatiquement - Parapharmacie\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        -144
+      ],
+      "id": "0edcc652-671d-4db4-ba74-609718f7cf5f",
+      "name": "Formater Résultat"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\n// Afficher dans les logs n8n\nconsole.log(\"=== PRÉDICTION PARAPHARMACIE ===\");\nconsole.log(\"Date :\", data.date_execution);\nconsole.log(\"Ventes prévues :\", data.ventes_prevues);\nconsole.log(\"Semaine :\", data.semaine);\nconsole.log(\"Statut :\", data.statut);\n\nreturn [{ json: {\n  date_execution:  data.date_execution,\n  ventes_prevues:  data.ventes_prevues,\n  semaine:         data.semaine,\n  statut:          data.statut,\n  message:         \"Prédiction sauvegardée dans les logs n8n\"\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        -64
+      ],
+      "id": "b2b41339-9a9b-4613-96cd-c7af294e6187",
+      "name": "Sauvegarder Prédiction"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Formater Résultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formater Résultat": {
+      "main": [
+        [
+          {
+            "node": "Sauvegarder Prédiction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "68316111-c2a1-4143-9e5a-47453cf7f64a",
+  "meta": {
+    "instanceId": "4db369637d0b99ad0b01a16a5bd52615911e95ff249c016f40d78da9df9b6a31"
+  },
+  "id": "HMqDYlhOJayMrxL6",
+  "tags": []
+}
