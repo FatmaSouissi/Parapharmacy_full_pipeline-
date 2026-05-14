@@ -1,330 +1,725 @@
 {
-  "title": "DW_PARA — ML Pipeline Monitoring",
-  "uid": "dw-para-v2",
+  "title": "DW_PARA \u2014 ML Pipeline Monitoring",
+  "uid": "dw-para-v3",
   "schemaVersion": 36,
-  "version": 2,
+  "version": 3,
   "refresh": "10s",
-  "time": { "from": "now-30m", "to": "now" },
-  "tags": ["ml", "monitoring", "dw-para"],
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "tags": [
+    "ml",
+    "monitoring",
+    "dw-para"
+  ],
   "panels": [
-
     {
       "id": 1,
-      "title": "📊 Total Requests",
+      "title": "\ud83d\udcca Total Requests",
       "type": "stat",
-      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
-      "targets": [{
-        "expr": "sum(api_requests_total)",
-        "legendFormat": "Total",
-        "refId": "A"
-      }],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "sum(api_requests_total)",
+          "legendFormat": "Total",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "color": { "fixedColor": "#1f78c1", "mode": "fixed" },
-          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] }
+          "color": {
+            "fixedColor": "#1f78c1",
+            "mode": "fixed"
+          }
         }
       },
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area", "textMode": "auto" }
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      }
     },
-
     {
       "id": 2,
-      "title": "✅ Successful Requests",
+      "title": "\ud83c\udfaf Total Predictions",
       "type": "stat",
-      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
-      "targets": [{
-        "expr": "sum(api_requests_total{status_code=\"200\"})",
-        "legendFormat": "Success",
-        "refId": "A"
-      }],
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "sum(model_predictions_total)",
+          "legendFormat": "Predictions",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "color": { "fixedColor": "green", "mode": "fixed" }
+          "color": {
+            "fixedColor": "purple",
+            "mode": "fixed"
+          }
         }
       },
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area" }
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      }
     },
-
     {
       "id": 3,
-      "title": "❌ Failed Requests",
+      "title": "\ud83d\udea8 Anomalies Detected",
       "type": "stat",
-      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
-      "targets": [{
-        "expr": "sum(api_requests_total{status_code=~\"4..|5..\"}) or vector(0)",
-        "legendFormat": "Errors",
-        "refId": "A"
-      }],
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "anomalies_detected_total",
+          "legendFormat": "Anomalies",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "color": { "fixedColor": "red", "mode": "fixed" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "red", "value": 1 }
-            ]
+          "color": {
+            "fixedColor": "orange",
+            "mode": "fixed"
           }
         }
       },
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area" }
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      }
     },
-
     {
       "id": 4,
-      "title": "🔄 Active Requests Now",
-      "type": "stat",
-      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 4 },
-      "targets": [{
-        "expr": "api_active_requests",
-        "legendFormat": "Active",
-        "refId": "A"
-      }],
+      "title": "\u26a0\ufe0f Error Rate %",
+      "type": "gauge",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(api_requests_total{status_code=~\"4..|5..\"}[2m])) / (sum(rate(api_requests_total[2m])) + 0.001) * 100",
+          "legendFormat": "Error Rate",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 20 },
-              { "color": "red", "value": 50 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 20
+              }
             ]
           }
         }
       },
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true
+      }
     },
-
     {
       "id": 5,
-      "title": "🎯 Total Predictions Made",
-      "type": "stat",
-      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 },
-      "targets": [{
-        "expr": "sum(model_predictions_total)",
-        "legendFormat": "Predictions",
-        "refId": "A"
-      }],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "fixedColor": "purple", "mode": "fixed" }
-        }
+      "title": "\ud83d\udd04 Active Requests",
+      "type": "gauge",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 8
       },
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area" }
-    },
-
-    {
-      "id": 6,
-      "title": "🚨 Anomalies Detected",
-      "type": "stat",
-      "gridPos": { "x": 20, "y": 0, "w": 4, "h": 4 },
-      "targets": [{
-        "expr": "anomalies_detected_total",
-        "legendFormat": "Anomalies",
-        "refId": "A"
-      }],
+      "targets": [
+        {
+          "expr": "api_active_requests",
+          "legendFormat": "Active",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "color": { "fixedColor": "orange", "mode": "fixed" },
+          "min": 0,
+          "max": 50,
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "orange", "value": 10 },
-              { "color": "red", "value": 100 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 20
+              },
+              {
+                "color": "red",
+                "value": 40
+              }
             ]
           }
         }
       },
-      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true
+      }
     },
-
+    {
+      "id": 6,
+      "title": "\ud83d\uddc2 Missing Values %",
+      "type": "gauge",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "avg(data_missing_values_ratio) * 100",
+          "legendFormat": "Missing %",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 30
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true
+      }
+    },
     {
       "id": 7,
-      "title": "📈 TRAFFIC — Requests per Second (per Endpoint)",
-      "type": "bargauge",
-      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 7 },
-      "targets": [{
-        "expr": "rate(api_requests_total[1m])",
-        "legendFormat": "{{endpoint}} [{{status_code}}]",
-        "refId": "A"
-      }],
+      "title": "\u2705 Successful Requests",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "sum(api_requests_total{status_code=\"200\"})",
+          "legendFormat": "Success",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 8,
+      "title": "\u274c Failed Requests",
+      "type": "stat",
+      "gridPos": {
+        "x": 4,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "sum(api_requests_total{status_code=~\"4..|5..\"}) or vector(0)",
+          "legendFormat": "Errors",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "fixedColor": "red",
+            "mode": "fixed"
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      }
+    },
+    {
+      "id": 9,
+      "title": "\ud83d\udd01 Retraining Triggers",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "sum(retraining_triggers_total)",
+          "legendFormat": "Triggers",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 3
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      }
+    },
+    {
+      "id": 10,
+      "title": "\ud83d\udcc8 TREND \u2014 Traffic (Requests per Second over Time)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "sum by (status_code) (rate(api_requests_total[1m]))",
+          "legendFormat": "Status {{status_code}}",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "unit": "reqps",
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 2 },
-              { "color": "red", "value": 5 }
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "opacity",
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status 200"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Status 4.."
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Status 5.."
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
             ]
           }
-        }
+        ]
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true,
-        "text": { "titleSize": 12, "valueSize": 14 }
-      }
-    },
-
-    {
-      "id": 8,
-      "title": "⏱ LATENCY — API Response Time P95 (per Endpoint)",
-      "type": "bargauge",
-      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 7 },
-      "targets": [{
-        "expr": "histogram_quantile(0.95, rate(api_request_duration_seconds_bucket[2m]))",
-        "legendFormat": "{{endpoint}}",
-        "refId": "A"
-      }],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "min": 0,
-          "max": 5,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 0.5 },
-              { "color": "orange", "value": 1.0 },
-              { "color": "red", "value": 2.0 }
-            ]
-          }
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
         }
-      },
-      "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true
       }
     },
-
-    {
-      "id": 9,
-      "title": "🔴 STABILITY — Error Rate % per Endpoint",
-      "type": "bargauge",
-      "gridPos": { "x": 0, "y": 11, "w": 12, "h": 7 },
-      "targets": [{
-        "expr": "rate(api_requests_total{status_code=~\"4..|5..\"}[2m]) / (rate(api_requests_total[2m]) + 0.001) * 100",
-        "legendFormat": "{{endpoint}}",
-        "refId": "A"
-      }],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "min": 0,
-          "max": 100,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 5 },
-              { "color": "orange", "value": 10 },
-              { "color": "red", "value": 20 }
-            ]
-          }
-        }
-      },
-      "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true
-      }
-    },
-
-    {
-      "id": 10,
-      "title": "⚡ MODEL LATENCY — Inference Time P95 per Model",
-      "type": "bargauge",
-      "gridPos": { "x": 12, "y": 11, "w": 12, "h": 7 },
-      "targets": [{
-        "expr": "histogram_quantile(0.95, rate(model_inference_duration_seconds_bucket[2m]))",
-        "legendFormat": "{{model_name}}",
-        "refId": "A"
-      }],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "min": 0,
-          "max": 1,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 0.05 },
-              { "color": "orange", "value": 0.1 },
-              { "color": "red", "value": 0.5 }
-            ]
-          }
-        }
-      },
-      "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true
-      }
-    },
-
     {
       "id": 11,
-      "title": "🎯 MODEL CONFIDENCE per Model (0% = unreliable, 100% = perfect)",
-      "type": "bargauge",
-      "gridPos": { "x": 0, "y": 18, "w": 12, "h": 8 },
-      "targets": [{
-        "expr": "model_prediction_confidence * 100",
-        "legendFormat": "{{model_name}}",
-        "refId": "A"
-      }],
+      "title": "\ud83d\udcc8 TREND \u2014 API Latency P50 / P95 / P99 over Time",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, rate(api_request_duration_seconds_bucket[2m]))",
+          "legendFormat": "P50 \u2014 Median",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, rate(api_request_duration_seconds_bucket[2m]))",
+          "legendFormat": "P95",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, rate(api_request_duration_seconds_bucket[2m]))",
+          "legendFormat": "P99 \u2014 Worst",
+          "refId": "C"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percent",
-          "min": 0,
-          "max": 100,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "red", "value": null },
-              { "color": "orange", "value": 40 },
-              { "color": "yellow", "value": 60 },
-              { "color": "green", "value": 75 }
+          "unit": "s",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P50 \u2014 Median"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P95"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P99 \u2014 Worst"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
             ]
           }
-        }
+        ]
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true,
-        "text": { "titleSize": 13, "valueSize": 16 }
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        }
       }
     },
-
     {
       "id": 12,
-      "title": "📉 ACCURACY DROP from Baseline per Model",
+      "title": "\ud83d\udcca HISTOGRAM \u2014 Latency Distribution (How fast are requests?)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": null,
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(api_request_duration_seconds_bucket[2m])))",
+          "legendFormat": "P50 \u2014 Median",
+          "instant": false,
+          "range": true,
+          "interval": "30s",
+          "refId": "A"
+        },
+        {
+          "datasource": null,
+          "expr": "histogram_quantile(0.90, sum by (le) (rate(api_request_duration_seconds_bucket[2m])))",
+          "legendFormat": "P90",
+          "instant": false,
+          "range": true,
+          "interval": "30s",
+          "refId": "B"
+        },
+        {
+          "datasource": null,
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(api_request_duration_seconds_bucket[2m])))",
+          "legendFormat": "P99 \u2014 Worst",
+          "instant": false,
+          "range": true,
+          "interval": "30s",
+          "refId": "C"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": true,
+            "showPoints": "never"
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "\ud83d\udcca HISTOGRAM \u2014 Model Confidence Distribution (Are models sure?)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": null,
+          "expr": "model_prediction_confidence * 100",
+          "legendFormat": "{{model_name}}",
+          "instant": false,
+          "range": true,
+          "interval": "30s",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": true,
+            "showPoints": "never"
+          },
+          "min": 0,
+          "max": 100,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "title": "\ud83c\udfaf MODEL CONFIDENCE \u2014 Current Value per Model",
       "type": "bargauge",
-      "gridPos": { "x": 12, "y": 18, "w": 12, "h": 8 },
-      "targets": [{
-        "expr": "accuracy_drop_ratio * 100",
-        "legendFormat": "{{model_name}}",
-        "refId": "A"
-      }],
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "model_prediction_confidence * 100",
+          "legendFormat": "{{model_name}}",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "unit": "percent",
@@ -333,33 +728,237 @@
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 5 },
-              { "color": "orange", "value": 10 },
-              { "color": "red", "value": 15 }
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 40
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "green",
+                "value": 75
+              }
             ]
           }
         }
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
         "orientation": "horizontal",
         "displayMode": "gradient",
         "showUnfilled": true,
-        "text": { "titleSize": 13, "valueSize": 16 }
+        "text": {
+          "titleSize": 13,
+          "valueSize": 16
+        }
       }
     },
-
     {
-      "id": 13,
-      "title": "🌊 DRIFT STATUS — Is Data Drifting? (0=Normal  1=Drift Detected)",
+      "id": 15,
+      "title": "\ud83d\udcc9 ACCURACY DROP from Baseline per Model",
       "type": "bargauge",
-      "gridPos": { "x": 0, "y": 26, "w": 12, "h": 7 },
-      "targets": [{
-        "expr": "drift_detected",
-        "legendFormat": "{{model_name}}",
-        "refId": "A"
-      }],
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "accuracy_drop_ratio * 100",
+          "legendFormat": "{{model_name}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 15
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 16
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "\ud83d\udcc8 TREND \u2014 Model Confidence over Time (Did it drop suddenly?)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "model_prediction_confidence * 100",
+          "legendFormat": "{{model_name}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "green",
+                "value": 75
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "min"
+          ]
+        }
+      }
+    },
+    {
+      "id": 17,
+      "title": "\ud83d\udcc8 TREND \u2014 Accuracy Drop over Time (Is degradation worsening?)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "accuracy_drop_ratio * 100",
+          "legendFormat": "{{model_name}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 15
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        }
+      }
+    },
+    {
+      "id": 18,
+      "title": "\ud83c\udf0a DRIFT STATUS \u2014 Current per Model (\u2705 Normal / \ud83d\udea8 Drift)",
+      "type": "bargauge",
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "expr": "drift_detected",
+          "legendFormat": "{{model_name}}",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -368,68 +967,126 @@
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "red", "value": 1 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
             ]
           },
           "mappings": [
-            { "type": "value", "options": { "0": { "text": "✅ Normal", "color": "green" }, "1": { "text": "🚨 DRIFT!", "color": "red" } } }
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "\u2705 Normal",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "\ud83d\udea8 DRIFT!",
+                  "color": "red"
+                }
+              }
+            }
           ]
         }
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
         "orientation": "horizontal",
         "displayMode": "gradient",
         "showUnfilled": true,
-        "text": { "titleSize": 13, "valueSize": 15 }
+        "text": {
+          "titleSize": 13,
+          "valueSize": 15
+        }
       }
     },
-
     {
-      "id": 14,
-      "title": "⚡ FEATURE DRIFT SCORE per Feature (0=No drift  1=Max drift)",
-      "type": "bargauge",
-      "gridPos": { "x": 12, "y": 26, "w": 12, "h": 7 },
-      "targets": [{
-        "expr": "input_feature_drift_score",
-        "legendFormat": "{{model_name}}.{{feature}}",
-        "refId": "A"
-      }],
+      "id": 19,
+      "title": "\ud83d\udcc8 TREND \u2014 Drift Detection over Time (When did drift appear?)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "expr": "drift_detected",
+          "legendFormat": "{{model_name}}",
+          "refId": "A",
+          "instant": false,
+          "range": true,
+          "interval": "30s"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "spanNulls": true,
+            "showPoints": "never"
+          },
           "min": 0,
           "max": 1,
+          "unit": "short",
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 0.2 },
-              { "color": "orange", "value": 0.5 },
-              { "color": "red", "value": 0.8 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
             ]
           }
-        }
+        },
+        "overrides": []
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
       }
     },
-
     {
-      "id": 15,
-      "title": "🗂 DATA QUALITY — Missing Values % per Model",
+      "id": 20,
+      "title": "\ud83d\uddc2 DATA QUALITY \u2014 Missing Values % per Model",
       "type": "bargauge",
-      "gridPos": { "x": 0, "y": 33, "w": 12, "h": 7 },
-      "targets": [{
-        "expr": "data_missing_values_ratio * 100",
-        "legendFormat": "{{model_name}}",
-        "refId": "A"
-      }],
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "expr": "data_missing_values_ratio * 100",
+          "legendFormat": "{{model_name}}",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "unit": "percent",
@@ -438,33 +1095,188 @@
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 5 },
-              { "color": "orange", "value": 10 },
-              { "color": "red", "value": 30 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 30
+              }
             ]
           }
         }
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
         "orientation": "horizontal",
         "displayMode": "gradient",
         "showUnfilled": true,
-        "text": { "titleSize": 13, "valueSize": 16 }
+        "text": {
+          "titleSize": 13,
+          "valueSize": 16
+        }
       }
     },
-
     {
-      "id": 16,
-      "title": "🔁 RETRAINING TRIGGERS — How Many Times Each Model Was Retrained",
+      "id": 21,
+      "title": "\ud83d\udcc8 TREND \u2014 Missing Values % over Time (Getting worse?)",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 47,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "expr": "data_missing_values_ratio * 100",
+          "legendFormat": "{{model_name}}",
+          "refId": "A",
+          "instant": false,
+          "range": true,
+          "interval": "30s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "spanNulls": true,
+            "showPoints": "never"
+          },
+          "min": 0,
+          "max": 100,
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 20
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "title": "\ud83d\udcca HISTOGRAM \u2014 Feature Drift Score Distribution",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": null,
+          "expr": "input_feature_drift_score",
+          "legendFormat": "{{model_name}} \u2014 {{feature}}",
+          "instant": false,
+          "range": true,
+          "interval": "30s",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": true,
+            "showPoints": "never"
+          },
+          "min": 0,
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.3
+              },
+              {
+                "color": "red",
+                "value": 0.7
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "title": "\ud83d\udd01 RETRAINING TRIGGERS \u2014 Total per Model",
       "type": "bargauge",
-      "gridPos": { "x": 12, "y": 33, "w": 12, "h": 7 },
-      "targets": [{
-        "expr": "sum by (model_name) (retraining_triggers_total)",
-        "legendFormat": "{{model_name}}",
-        "refId": "A"
-      }],
+      "gridPos": {
+        "x": 12,
+        "y": 54,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "expr": "sum by (model_name) (retraining_triggers_total)",
+          "legendFormat": "{{model_name}}",
+          "refId": "A"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -472,85 +1284,38 @@
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 2 },
-              { "color": "orange", "value": 5 },
-              { "color": "red", "value": 10 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "orange",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
             ]
           }
         }
       },
       "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true
-      }
-    },
-
-    {
-      "id": 17,
-      "title": "📊 PREDICTIONS per Model — Total Count",
-      "type": "bargauge",
-      "gridPos": { "x": 0, "y": 40, "w": 12, "h": 7 },
-      "targets": [{
-        "expr": "model_predictions_total",
-        "legendFormat": "{{model_name}}",
-        "refId": "A"
-      }],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0,
-          "color": { "mode": "palette-classic" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [{ "color": "blue", "value": null }]
-          }
-        }
-      },
-      "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
-        "orientation": "horizontal",
-        "displayMode": "gradient",
-        "showUnfilled": true
-      }
-    },
-
-    {
-      "id": 18,
-      "title": "🔴 ERRORS per Model — Total Inference Errors",
-      "type": "bargauge",
-      "gridPos": { "x": 12, "y": 40, "w": 12, "h": 7 },
-      "targets": [{
-        "expr": "model_errors_total",
-        "legendFormat": "{{model_name}}",
-        "refId": "A"
-      }],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 1 },
-              { "color": "red", "value": 5 }
-            ]
-          }
-        }
-      },
-      "options": {
-        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
         "orientation": "horizontal",
         "displayMode": "gradient",
         "showUnfilled": true
       }
     }
-
   ],
-
   "templating": {
     "list": [
       {
@@ -560,7 +1325,11 @@
         "label": "Model",
         "multi": true,
         "includeAll": true,
-        "current": { "selected": true, "text": "All", "value": "$__all" }
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
       }
     ]
   }
